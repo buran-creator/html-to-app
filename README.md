@@ -1,6 +1,6 @@
 # HTML to App
 
-Site : **https://html-en-app.vercel.app** — dépose un fichier HTML, un dossier ou un `.zip`, et installe une vraie application macOS, en **fenêtre** (Dock, menus) ou dans la **barre des menus** (panneau, épinglable, raccourci global, lancement au démarrage).
+Site : **https://html-en-app.vercel.app** (aussi **https://html-app-mac.vercel.app**) — dépose un fichier HTML, un dossier ou un `.zip`, et installe une vraie application macOS, en **fenêtre** (Dock, menus) ou dans la **barre des menus** (panneau, épinglable, raccourci global, lancement au démarrage).
 
 ## Comment ça marche
 
