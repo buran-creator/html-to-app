@@ -190,3 +190,16 @@ input[type=range] { accent-color: var(--accent); }
 .cmd code { flex: 1; padding: 8px 12px; background: #1d1b19; color: #f6f4ef; border-radius: 8px; font-size: 12.5px; overflow-x: auto; white-space: nowrap; }
 .uninstall { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #cfe3c8; }
 .uninstall h4 { margin: 0 0 4px; font-size: 15px; }
+
+/* ---------- avis ---------- */
+.stars { color: #f2a417; letter-spacing: 2px; font-size: 15px; }
+.hero-avis { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 14px; padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.hero-avis:hover { border-color: #cfc8bb; }
+.hero-avis .small { color: var(--muted); font-weight: 400; }
+.avis { margin: 8px 0 28px; }
+.avis h2 { margin: 0 0 2px; }
+.avis-note { margin: 0 0 14px; color: var(--muted); }
+.avis-grid { columns: 3 260px; column-gap: 14px; }
+.avis-card { break-inside: avoid; margin: 0 0 14px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.avis-card figcaption { font-weight: 700; margin: 6px 0 6px; font-size: 15.5px; }
+.avis-card blockquote { margin: 0; color: #3d3833; font-size: 14.5px; line-height: 1.55; }
