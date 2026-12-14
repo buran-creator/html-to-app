@@ -188,3 +188,5 @@ input[type=range] { accent-color: var(--accent); }
 
 .cmd { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 .cmd code { flex: 1; padding: 8px 12px; background: #1d1b19; color: #f6f4ef; border-radius: 8px; font-size: 12.5px; overflow-x: auto; white-space: nowrap; }
+.uninstall { margin-top: 18px; padding-top: 14px; border-top: 1px dashed #cfe3c8; }
+.uninstall h4 { margin: 0 0 4px; font-size: 15px; }

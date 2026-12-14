@@ -390,6 +390,32 @@
       `open "$A"; echo "✓ $N est installée dans Applications."'`;
   }
 
+  /** Commande de désinstallation : quitter → app (et éventuellement ses données) à la Corbeille */
+  function uninstallCommand(appFile, exe, bundleId, withData) {
+    const data = withData
+      ? ` for P in "$HOME/Library/WebKit/$B" "$HOME/Library/Caches/$B" "$HOME/Library/HTTPStorages/$B" "$HOME/Library/Preferences/$B.plist" "$HOME/Library/Saved Application State/$B.savedState" "$HOME/Library/LaunchAgents/$B.plist"; do [ -e "$P" ] && corb "$P"; done;`
+      : ` [ -e "$HOME/Library/LaunchAgents/$B.plist" ] && corb "$HOME/Library/LaunchAgents/$B.plist";`;
+    return `/bin/bash -c 'N="${appFile}"; E="${exe}"; B="${bundleId}"; A="/Applications/$N.app"; ` +
+      `corb() { if command -v trash >/dev/null 2>&1; then trash "$1"; else mv "$1" "$HOME/.Trash/$(basename "$1") $(date +%H%M%S)"; fi; }; ` +
+      `killall -TERM "$E" 2>/dev/null; for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -xq "$E" || break; sleep 0.3; done; ` +
+      `if [ -e "$A" ]; then corb "$A" && echo "✓ $N est à la Corbeille."; else echo "$N n est pas dans Applications."; fi;` +
+      data + ` true'`;
+  }
+  let lastUninstall = null;
+  function refreshUninstall() {
+    if (!lastUninstall) return;
+    const [a, e, b] = lastUninstall;
+    $('uninstallCmd').textContent = uninstallCommand(a, e, b, $('uninstallData').checked);
+  }
+  $('uninstallData').addEventListener('change', refreshUninstall);
+  document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-copy]');
+    if (!b) return;
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = '✓ Copiée'; }
+    catch { b.textContent = 'Sélectionne + ⌘C'; }
+    setTimeout(() => { b.textContent = 'Copier'; }, 2500);
+  });
+
   async function uploadZip(blob, onProgress) {
     if (!window.VercelBlob) throw new Error('module d\'envoi absent');
     if (blob.size > 50 * 1024 * 1024) throw new Error('l\'app fait plus de 50 Mo');
@@ -442,6 +468,8 @@
       });
       lastZip = { blob, fileName };
       const appFile = HTA.safeFileName(name);
+      lastUninstall = [appFile, HTA.executableName(name), bundleId];
+      refreshUninstall();
       $('xattrCmd').textContent = `xattr -dr com.apple.quarantine "/Applications/${appFile}.app"`;
       status.textContent = 'Envoi de l\'app (pour la commande d\'installation)…';
       try {

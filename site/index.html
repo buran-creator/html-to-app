@@ -207,6 +207,13 @@
         </ol>
       </details>
       <p class="small secondary"><a href="#" id="zipLink">ou télécharger le .zip</a></p>
+
+      <div class="uninstall">
+        <h4>Supprimer l'app plus tard</h4>
+        <p class="small">Garde cette commande quelque part. Elle quitte l'app et la met <strong>à la Corbeille</strong> (récupérable tant que tu ne la vides pas).</p>
+        <div class="cmd"><code id="uninstallCmd"></code><button type="button" class="btn ghost small-btn" data-copy="uninstallCmd">Copier</button></div>
+        <label class="check"><input type="checkbox" id="uninstallData"> Mettre aussi à la Corbeille ses données (localStorage, réglages, lancement au démarrage)</label>
+      </div>
       <details class="what" id="zipHelp" hidden>
         <summary>Ouvrir l'app téléchargée en .zip</summary>
         <p class="small">Une app téléchargée par le navigateur est bloquée par macOS au premier lancement, parce qu'elle n'est pas signée par un compte développeur Apple payant. Range-la dans Applications puis lance une fois dans le Terminal :</p>
