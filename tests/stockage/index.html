@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Test stockage</title>
+<style>body{font-family:-apple-system,sans-serif;margin:30px}textarea,input{font-size:16px;width:420px}textarea{height:90px}</style></head>
+<body><h1>localStorage</h1>
+<p>Lancements de l'app : <strong id="n"></strong></p>
+<p>Note sauvegardée : <input id="note" placeholder="écris ici, c'est sauvegardé"></p>
+<p>IndexedDB : <strong id="idb">…</strong></p>
+<h2>Copier / coller</h2>
+<p><input id="src" value="Texte à copier 123"></p>
+<p><textarea id="dst" placeholder="colle ici"></textarea></p>
+<script>
+const n=(+localStorage.getItem('launches')||0)+1;localStorage.setItem('launches',n);
+document.getElementById('n').textContent=n;
+const note=document.getElementById('note');note.value=localStorage.getItem('note')||'';
+note.oninput=()=>localStorage.setItem('note',note.value);
+const rq=indexedDB.open('t',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('s');
+rq.onsuccess=()=>{const db=rq.result;const tx=db.transaction('s','readwrite');const st=tx.objectStore('s');
+ const g=st.get('k');g.onsuccess=()=>{const v=(g.result||0)+1;st.put(v,'k');document.getElementById('idb').textContent='compteur '+v;};};
+rq.onerror=()=>document.getElementById('idb').textContent='ERREUR '+rq.error;
+</script></body></html>

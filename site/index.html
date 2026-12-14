@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML to App — transforme une page HTML en application Mac</title>
+<meta name="description" content="Dépose un fichier HTML, un dossier ou un .zip et installe une vraie application macOS : en fenêtre ou dans la barre des menus.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="brand"><img src="favicon.svg" alt="" width="40" height="40"> HTML to App</div>
+  <h1>Ta page web devient une <span>application Mac</span>.</h1>
+  <p class="lead">Dépose un fichier <code>.html</code>, un dossier complet ou un <code>.zip</code>.
+    Tu obtiens une vraie app : dans sa propre fenêtre, ou cachée dans la barre des menus en haut de l'écran.</p>
+  <p class="privacy">🔒 Tes fichiers sont lus et assemblés dans ton navigateur. Seule l'app terminée est envoyée, pour la commande d'installation, et elle est effacée au bout de 24 h.</p>
+</header>
+
+<main>
+  <!-- Étape 1 -->
+  <section class="card" id="step1">
+    <h2><span class="num">1</span> Dépose ton projet</h2>
+    <div id="drop" class="drop" tabindex="0">
+      <div class="drop-icon">⬇︎</div>
+      <p><strong>Glisse ici</strong> un fichier HTML, un dossier ou un .zip</p>
+      <p class="small">ou</p>
+      <div class="drop-buttons">
+        <label class="btn ghost">Choisir des fichiers<input type="file" id="pickFiles" multiple hidden></label>
+        <label class="btn ghost">Choisir un dossier<input type="file" id="pickDir" webkitdirectory multiple hidden></label>
+      </div>
+    </div>
+    <div id="loaded" class="loaded" hidden>
+      <div class="loaded-head">
+        <div><strong id="loadedTitle"></strong><div class="small" id="loadedInfo"></div></div>
+        <button class="btn ghost small-btn" id="resetBtn" type="button">Changer</button>
+      </div>
+      <div id="entryBox" class="field" hidden>
+        <label for="entry">Plusieurs pages HTML trouvées : laquelle est la page d'accueil ?</label>
+        <select id="entry"></select>
+      </div>
+      <ul id="warnings" class="warnings"></ul>
+    </div>
+  </section>
+
+  <!-- Étape 2 -->
+  <section class="card" id="step2" aria-disabled="true">
+    <h2><span class="num">2</span> Personnalise</h2>
+
+    <div class="modes" role="radiogroup" aria-label="Type d'application">
+      <label class="mode">
+        <input type="radio" name="mode" value="window" checked>
+        <span class="mode-card">
+          <span class="mode-pic win"><i></i><i></i><i></i></span>
+          <strong>Fenêtre</strong>
+          <span class="small">Une app classique : fenêtre, icône dans le Dock, menus.</span>
+        </span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="menubar">
+        <span class="mode-card">
+          <span class="mode-pic bar"><b></b><em></em></span>
+          <strong>Barre des menus</strong>
+          <span class="small">Une petite icône en haut de l'écran ; un clic ouvre la page dans un panneau. Pas d'icône dans le Dock.</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="appName">Nom de l'app</label>
+        <input id="appName" type="text" maxlength="40" placeholder="Mon App" autocomplete="off">
+        <span class="hint" id="nameHint"></span>
+      </div>
+      <div class="field">
+        <label for="bundleId">Identifiant (bundle ID)</label>
+        <input id="bundleId" type="text" placeholder="app.htmltoapp.monapp" spellcheck="false" autocomplete="off">
+        <span class="hint">Proposé automatiquement. Garde-le identique d'une version à l'autre : c'est lui qui retrouve les données sauvegardées (localStorage).</span>
+      </div>
+      <div class="field" id="panelField" hidden>
+        <label>Taille du panneau</label>
+        <div class="size">
+          <input id="panelWidth" type="number" min="240" max="1600" value="380" aria-label="Largeur du panneau"> ×
+          <input id="panelHeight" type="number" min="200" max="1400" value="560" aria-label="Hauteur du panneau"> px
+        </div>
+        <span class="hint">Modifiable ensuite dans les réglages de l'app (clic droit sur l'icône).</span>
+      </div>
+      <div class="field">
+        <label id="sizeLabel">Taille de la fenêtre au premier lancement</label>
+        <div class="size">
+          <input id="width" type="number" min="320" max="5000" value="1200" aria-label="Largeur"> ×
+          <input id="height" type="number" min="240" max="4000" value="800" aria-label="Hauteur"> px
+        </div>
+        <div class="presets">
+          <button type="button" data-size="800x600">800×600</button>
+          <button type="button" data-size="1200x800">1200×800</button>
+          <button type="button" data-size="1440x900">1440×900</button>
+          <button type="button" data-size="420x760">Format mobile</button>
+        </div>
+      </div>
+      <div class="field icon-field">
+        <label>Icône de l'app <span class="small" id="appIconNote"></span></label>
+        <div class="icon-row">
+          <canvas id="iconPreview" width="256" height="256"></canvas>
+          <div>
+            <label class="btn ghost">Choisir une image (PNG, JPG)<input type="file" id="pickIcon" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label>
+            <label class="check"><input type="checkbox" id="iconShape" checked> Forme d'icône Mac (coins arrondis, marges)</label>
+            <button type="button" class="link" id="iconReset" hidden>Revenir à l'icône par défaut</button>
+            <span class="hint">Sans image, une icône est créée avec les initiales de l'app.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Icône de la barre des menus -->
+    <div id="mbBox" class="mb" hidden>
+      <h3>Icône de la barre des menus</h3>
+      <p class="small">Une icône de barre des menus est une silhouette : noire sur fond transparent, macOS la colore lui-même (noir en mode clair, blanc en mode sombre).</p>
+      <div class="mb-layout">
+        <div class="mb-left">
+          <div class="mb-tabs" role="tablist">
+            <button type="button" class="mb-tab" data-tab="library">Bibliothèque</button>
+            <button type="button" class="mb-tab" data-tab="builder">Constructeur</button>
+            <button type="button" class="mb-tab" data-tab="import">Importer</button>
+          </div>
+
+          <div class="mb-pane" data-pane="library" hidden>
+            <input id="mbSearch" type="search" placeholder="Rechercher en anglais… (ex. cat, home, heart)" autocomplete="off" spellcheck="false">
+            <div id="mbCats" class="chips"></div>
+            <div class="mb-count"><span id="mbCount" class="small"></span><span id="mbPicked" class="small picked"></span></div>
+            <div id="mbGrid" class="icon-grid"></div>
+            <button type="button" id="mbMore" class="btn ghost small-btn" hidden>Afficher plus</button>
+            <p><button type="button" class="link" id="mbUseInBuilder">Mettre ce symbole dans une forme (constructeur) →</button></p>
+          </div>
+
+          <div class="mb-pane" data-pane="builder">
+            <div class="row"><span class="lab">Forme</span><div id="mbShapes" class="shapes"></div></div>
+            <div class="row"><span class="lab">Forme</span>
+              <div class="seg"><button type="button" data-fill="plein">Pleine</button><button type="button" data-fill="contour">Contour</button></div></div>
+            <div class="row"><span class="lab">Dedans</span>
+              <div class="seg"><button type="button" data-content="none">Rien</button><button type="button" data-content="letters">Lettres</button><button type="button" data-content="symbol">Symbole</button></div>
+              <input id="mbLetters" type="text" maxlength="3" class="letters" aria-label="Lettres (1 à 3)">
+            </div>
+            <p id="mbSymbolHint" class="small" hidden></p>
+            <div class="row"><span class="lab">Dessin</span>
+              <div class="seg"><button type="button" data-place="pose">Posé</button><button type="button" data-place="evide">Évidé</button></div>
+              <span class="small">évidé = découpé dans une forme pleine</span></div>
+            <div class="row"><span class="lab">Badge</span>
+              <div class="seg"><button type="button" data-badge="none">Aucun</button><button type="button" data-badge="dot">Point</button><button type="button" data-badge="ring">Anneau</button></div></div>
+          </div>
+
+          <div class="mb-pane" data-pane="import" hidden>
+            <label class="btn ghost">Choisir une image (PNG ou SVG)<input type="file" id="mbFile" accept="image/png,image/svg+xml,image/jpeg,image/webp" hidden></label>
+            <span class="small" id="mbImpName"></span>
+            <p class="small">L'image est corrigée automatiquement : fond retiré, passée en noir sur transparent, recadrée et réduite à 18 et 36 px.</p>
+            <div id="mbImpCtl" hidden>
+              <div class="row"><span class="lab">Sensibilité</span><input id="mbSens" type="range" min="0" max="100" value="50"></div>
+              <label class="check"><input type="checkbox" id="mbInvert"> Inverser (garder le fond plutôt que le dessin)</label>
+            </div>
+          </div>
+
+          <div class="row stroke-row"><span class="lab">Trait</span><input id="mbStroke" type="range" min="1" max="3" step="0.25" value="2"><span id="mbStrokeVal" class="small">2</span></div>
+        </div>
+
+        <div class="mb-right">
+          <div class="fakebar light">
+            <span class="fb-apple"></span><span class="fb-item">Finder</span><span class="fb-spacer"></span>
+            <span class="fb-ic wifi"></span><span class="mb-glyph"></span><span class="fb-clock">Lun. 14 déc. 9:41</span>
+          </div>
+          <div class="fakebar dark">
+            <span class="fb-apple"></span><span class="fb-item">Finder</span><span class="fb-spacer"></span>
+            <span class="fb-ic wifi"></span><span class="mb-glyph"></span><span class="fb-clock">Lun. 14 déc. 9:41</span>
+          </div>
+          <div class="zooms">
+            <figure><canvas id="mbZoom18" width="108" height="108"></canvas><figcaption>18 px</figcaption></figure>
+            <figure><canvas id="mbZoom36" width="108" height="108"></canvas><figcaption>36 px (Retina)</figcaption></figure>
+          </div>
+        </div>
+      </div>
+      <p class="credits">Icônes : <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (licence ISC) et <a href="https://tabler.io/icons" target="_blank" rel="noopener">Tabler Icons</a> (licence MIT), stockées sur ce site.</p>
+    </div>
+  </section>
+
+  <!-- Étape 3 -->
+  <section class="card" id="step3" aria-disabled="true">
+    <h2><span class="num">3</span> Installe</h2>
+    <p class="notice">☁️ Pour la commande d'installation, l'app terminée (<code>.zip</code>, 50 Mo max) est envoyée sur un serveur (Vercel Blob) et <strong>effacée automatiquement au bout de 24 h</strong>. Le lien n'est connu que de toi.</p>
+    <button class="btn primary big" id="buildBtn" type="button" disabled>Créer l'application</button>
+    <p class="small" id="buildStatus"></p>
+
+    <div id="installBox" class="install" hidden>
+      <h3>Copie cette commande dans le Terminal</h3>
+      <ol class="steps">
+        <li>Ouvre l'app <strong>Terminal</strong> (⌘ Espace, tape « Terminal », Entrée).</li>
+        <li>Colle la commande (⌘V) et appuie sur <strong>Entrée</strong>.</li>
+      </ol>
+      <button type="button" class="btn primary big copy" id="copyInstall">Copier la commande</button>
+      <pre class="cmd-full" id="installCmd"></pre>
+      <details class="what">
+        <summary>Ce que fait la commande</summary>
+        <ol>
+          <li>télécharge l'app avec <code>curl</code> (lien valable 24 h) ;</li>
+          <li>si l'app existe déjà dans Applications : la quitte et met l'ancienne version <strong>à la Corbeille</strong> (rien n'est effacé définitivement) ;</li>
+          <li>l'installe dans <code>/Applications</code> avec <code>ditto</code> ;</li>
+          <li>retire l'étiquette « téléchargé depuis Internet » (<code>xattr -dr com.apple.quarantine</code>), pour que macOS ne bloque pas l'app ;</li>
+          <li>l'ouvre.</li>
+        </ol>
+      </details>
+      <p class="small secondary"><a href="#" id="zipLink">ou télécharger le .zip</a></p>
+      <details class="what" id="zipHelp" hidden>
+        <summary>Ouvrir l'app téléchargée en .zip</summary>
+        <p class="small">Une app téléchargée par le navigateur est bloquée par macOS au premier lancement, parce qu'elle n'est pas signée par un compte développeur Apple payant. Range-la dans Applications puis lance une fois dans le Terminal :</p>
+        <div class="cmd"><code id="xattrCmd">xattr -dr com.apple.quarantine /Applications/MonApp.app</code></div>
+        <p class="small">Sans Terminal : double-clique sur l'app, clique sur « Terminé », puis Réglages Système → Confidentialité et sécurité → « Ouvrir quand même » (mot de passe demandé).</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Mode d'emploi -->
+  <section class="card howto">
+    <h2>Mode d'emploi</h2>
+    <ol>
+      <li><strong>Prépare ton projet.</strong> Une page seule (<code>jeu.html</code>) ou un dossier avec <code>index.html</code>, tes CSS, JS et images.
+        Les chemins relatifs (<code>img/chat.png</code>, <code>./script.js</code>) fonctionnent comme sur un site.</li>
+      <li><strong>Choisis</strong> fenêtre ou barre des menus, donne un nom à l'app, choisis ses icônes.</li>
+      <li><strong>Crée l'app</strong>, puis colle la commande dans le Terminal : l'app est installée dans Applications et s'ouvre.</li>
+      <li>Pour une nouvelle version : refais la même chose, avec le même nom et le même identifiant. L'ancienne part à la Corbeille, tes données (localStorage) sont gardées.</li>
+    </ol>
+    <h3>Ce qui marche dans l'app</h3>
+    <ul class="features">
+      <li>localStorage et IndexedDB : les données restent après avoir quitté l'app</li>
+      <li>Copier / Coller / Tout sélectionner (⌘C, ⌘V, ⌘A), Annuler (⌘Z)</li>
+      <li>Son et vidéo sans clic préalable, WebGL / Three.js, modules ES, <code>fetch()</code> de fichiers locaux</li>
+      <li><code>alert</code>, <code>confirm</code>, <code>prompt</code>, <code>&lt;input type="file"&gt;</code>, téléchargements</li>
+      <li>Les liens vers d'autres sites s'ouvrent dans ton navigateur</li>
+      <li>Barre des menus : clic gauche = panneau (épinglable), clic droit = Ouvrir en grand, Lancer au démarrage, Réglages, Quitter ; raccourci clavier global au choix</li>
+    </ul>
+    <h3>Limites à connaître</h3>
+    <ul class="limits">
+      <li>Les bibliothèques chargées depuis Internet (CDN) demandent une connexion. Pour une app 100 % hors-ligne, mets les fichiers dans ton dossier.</li>
+      <li>Pas de notifications système ni d'accès libre aux fichiers du Mac (seulement ceux que tu choisis).</li>
+      <li>macOS 11 (Big Sur) ou plus récent, Mac Intel et Apple Silicon. La commande d'installation demande un compte administrateur (pour écrire dans Applications).</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <p>Fait par Quentin ERDT</p>
+  <p class="small"><a href="https://github.com/buran-creator/html-to-app">Code source</a> · Icônes Lucide (ISC) et Tabler (MIT) · JSZip (MIT) · Aucun pistage, aucun cookie</p>
+</footer>
+
+<div id="dragOverlay" class="drag-overlay" hidden><div>Lâche pour déposer</div></div>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/vercel-blob-client.js"></script>
+<script src="bundler.js"></script>
+<script src="menubar-icon.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

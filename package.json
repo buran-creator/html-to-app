@@ -1,0 +1,9 @@
+{
+  "name": "html-to-app",
+  "private": true,
+  "type": "module",
+  "description": "Transforme une page HTML en application macOS (.app), directement dans le navigateur.",
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
+}

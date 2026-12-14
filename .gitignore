@@ -1,0 +1,5 @@
+node_modules
+.vercel
+launcher/build
+.DS_Store
+.env*

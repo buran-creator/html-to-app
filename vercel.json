@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "site",
+  "rewrites": [
+    { "source": "/i/:id", "destination": "/api/d?id=:id" }
+  ],
+  "crons": [
+    { "path": "/api/cleanup", "schedule": "0 4 * * *" }
+  ],
+  "headers": [
+    { "source": "/launcher/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
+    { "source": "/icons/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] }
+  ]
+}

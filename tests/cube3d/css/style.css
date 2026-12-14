@@ -1,0 +1,3 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:-apple-system,sans-serif}
+#hud{position:fixed;top:10px;left:10px;color:#fff;background:rgba(0,0,0,.55);padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.6;z-index:2}
+#hud b{color:#7fd3ff}#hud button{margin:4px 4px 0 0}

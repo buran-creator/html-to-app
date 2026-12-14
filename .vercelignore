@@ -1,0 +1,5 @@
+tests
+launcher/build
+scripts
+*.md
+!site/**
